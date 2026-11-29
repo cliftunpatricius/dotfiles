@@ -14,5 +14,5 @@ ENABLE_WASM=1 ungoogled-chromium --incognito --user-data-dir="/tmp"
 ENABLE_WASM=0
 
 doas chown root:wheel /dev/video0
-doas sysctl kern.audio.record=0
 doas sysctl kern.video.record=0
+doas sysctl kern.audio.record=0
