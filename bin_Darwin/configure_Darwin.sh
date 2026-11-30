@@ -140,12 +140,12 @@ then
 	brew_formulae="${brew_formulae}
 		act
 		awscli
-		azure-cli
 		frotz
 		go
 		hadolint
 		hashicorp/tap/terraform
 		kubelogin
+		powershell
 		ruby@${RUBY_VERSION}
 		tiger-vnc"
 fi
@@ -180,13 +180,13 @@ then
 elif test "${ME_CONTEXT}" = "work"
 then
 	brew_casks="${brew_casks}
+		azure-cli
 		docker
 		dotnet-sdk
 		google-chrome
 		google-cloud-sdk
 		google-drive
 		keeper-password-manager
-		powershell
 		slack
 		windows-app
 		zoom"
