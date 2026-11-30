@@ -169,6 +169,7 @@ fi
 
 ### Standard Packages
 
+# Add Solene's obsdfreqd ??
 readonly packages="bible-kjv
 castget
 clamav
