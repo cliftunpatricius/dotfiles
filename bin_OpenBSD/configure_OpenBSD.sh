@@ -208,6 +208,7 @@ spleen
 tree
 vorbis-tools
 wireguard-tools
+xclip
 yt-dlp"
 
 readonly gui_packages="calibre
