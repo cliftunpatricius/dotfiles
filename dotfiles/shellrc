@@ -38,7 +38,7 @@ if test "${ME_CONTEXT}" = "personal"
 then
 	# For options that are not configurable via "${HOME}"/.abcde.conf
 	alias abcde='abcde -BV'
-if test "${ME_CONTEXT}" = "work"
+elif test "${ME_CONTEXT}" = "work"
 then
 	# shellcheck disable=SC2142
 	alias tailscale_exit_node_up='tailscale set --exit-node="$(tailscale exit-node suggest | awk -F ": " "{print \$2;}")"'
