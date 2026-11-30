@@ -9,12 +9,18 @@ readonly ME_NCPU
 export LANG LC_CTYPE ENV SHELL ME_NCPU
 
 ME_GUI="false"
-test "${ME_NCPU}" -ge "4" && ME_GUI="true"
+if test "${ME_NCPU}" -ge "4"
+then
+	ME_GUI="true"
+fi
 readonly ME_GUI
 export ME_GUI
 
 ME_HIGH_PERFORMANCE="false"
-test "${ME_NCPU}" -ge "8" && ME_HIGH_PERFORMANCE="true"
+if test "${ME_NCPU}" -ge "8"
+then
+	ME_HIGH_PERFORMANCE="true"
+fi
 readonly ME_HIGH_PERFORMANCE
 export ME_HIGH_PERFORMANCE
 
