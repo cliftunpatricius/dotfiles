@@ -133,6 +133,31 @@ cmp -s /etc/sysctl.conf "${HOME}/dotfiles/config_OpenBSD/sysctl.conf" || {
 # sshd
 #
 
+if test -n "$(grep -E '^#PasswordAuthentication[[:blank:]]+.*$' /etc/ssh/sshd_config)" \
+	-o -n "$(grep -E '^PasswordAuthentication[[:blank:]]+yes$' /etc/ssh/sshd_config)"
+then
+	printf 'Disabling sshd PasswordAuthentication ...\n'
+
+	printf 'Writing new config to /tmp/sshd_config ...\n'
+	sed -E \
+		-e 's/^#PasswordAuthentication[[:blank:]]+.*$/PasswordAuthentication no/' \
+		-e 's/^PasswordAuthentication[[:blank:]]+yes$/PasswordAuthentication no/' \
+		/etc/ssh/sshd_config |
+		tee /tmp/sshd_config >/dev/null
+
+	printf 'Testing /tmp/sshd_config ...\n'
+	doas sshd -t -f /tmp/sshd_config
+
+	printf 'Moving /tmp/sshd_config to /etc/ssh/sshd_config ...\n'
+	doas mv /tmp/sshd_config /etc/ssh/sshd_config
+
+	if doas rcctl ls on | grep -q '^sshd$'
+	then
+		printf 'Restarting sshd ...\n'
+		doas rcctl restart sshd
+	fi
+fi
+
 if doas rcctl ls off | grep -q '^sshd$'
 then
 	printf 'Enabling sshd ... '
