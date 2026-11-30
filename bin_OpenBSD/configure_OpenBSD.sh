@@ -130,6 +130,17 @@ cmp -s /etc/sysctl.conf "${HOME}/dotfiles/config_OpenBSD/sysctl.conf" || {
 }
 
 #
+# sshd
+#
+
+if doas rcctl ls off | grep -q '^sshd$'
+then
+	printf 'Enabling sshd ... '
+	doas rcctl enable sshd
+	printf 'done\n'
+fi
+
+#
 # Printing (WIP)
 #
 # Inspiration:
