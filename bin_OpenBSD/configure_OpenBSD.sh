@@ -230,6 +230,7 @@ plass
 rsync--
 shellcheck
 spleen
+ssh-copy-id
 tree
 vorbis-tools
 wireguard-tools
