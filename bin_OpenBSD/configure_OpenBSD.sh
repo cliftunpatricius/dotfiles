@@ -231,6 +231,7 @@ rsync--
 shellcheck
 spleen
 ssh-copy-id
+syncthing
 tree
 vorbis-tools
 wireguard-tools
