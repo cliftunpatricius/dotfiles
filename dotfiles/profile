@@ -13,6 +13,7 @@ LC_CTYPE="en_US.UTF-8"
 CC="clang"
 CFLAGS="-std=c89 -Wall -Wextra"
 GOPATH="${HOME}/.go"
+OCAML_COMPILER_VERSION="5.5.2"
 export	ME_ARCHITECTURE \
 	ME_OPERATING_SYSTEM \
 	ME_HOSTNAME \
@@ -21,7 +22,8 @@ export	ME_ARCHITECTURE \
 	LC_CTYPE \
 	CC \
 	CFLAGS \
-	GOPATH
+	GOPATH \
+	OCAML_COMPILER_VERSION
 
 PATH="${HOME}/bin:${HOME}/.opam/default/bin:${GOPATH}/bin:${PATH}"
 export PATH
@@ -127,8 +129,15 @@ export GPG_TTY
 
 if command -v opam >/dev/null 2>/dev/null
 then
-	# Do not allow to customize PATH. That is done above.
-	eval "$(opam env --switch=default | grep -Ev '^PATH=')"
+	if opam env --switch="${OCAML_COMPILER_VERSION}" >/dev/null 2>/dev/null
+	then
+		# Do not allow to customize PATH. That is done above.
+		eval "$(opam env --switch="${OCAML_COMPILER_VERSION}" | grep -Ev '^PATH=')"
+	else
+		printf 'opam switch "%s" is not installed; Run: %s\n' \
+			"${OCAML_COMPILER_VERSION}" \
+			"opam switch create ${OCAML_COMPILER_VERSION}"
+	fi
 fi
 
 #
