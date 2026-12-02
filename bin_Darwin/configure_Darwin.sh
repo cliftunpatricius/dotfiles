@@ -34,7 +34,7 @@ fi
 _login_items="Terminal"
 if test "${ME_CONTEXT}" = "work"
 then
-	_login_items="Keeper Password Manager,Mail,Google Drive,Slack,Firefox,${_login_items}"
+	_login_items="1Password,Mail,Google Drive,Slack,Firefox,${_login_items}"
 	test "${_homebrew_tailscale}" = "false" && _login_items="Tailscale,${_login_items}"
 fi
 readonly _login_items
@@ -180,13 +180,14 @@ then
 elif test "${ME_CONTEXT}" = "work"
 then
 	brew_casks="${brew_casks}
+		1password
+		1password-cli
 		azure-cli
 		docker
 		dotnet-sdk
 		google-chrome
 		google-cloud-sdk
 		google-drive
-		keeper-password-manager
 		slack
 		windows-app
 		zoom"
