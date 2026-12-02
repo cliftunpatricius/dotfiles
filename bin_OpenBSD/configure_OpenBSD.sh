@@ -283,7 +283,8 @@ fi
 # OCaml Source-based Packages
 #
 
-if command -v opam >/dev/null 2>/dev/null
+if command -v opam >/dev/null 2>/dev/null \
+	&& opam env --switch="${OCAML_COMPILER_VERSION}" >/dev/null 2>/dev/null
 then
 	readonly opam_packages="cpdf"
 
