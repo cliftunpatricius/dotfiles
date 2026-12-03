@@ -243,6 +243,7 @@ yt-dlp"
 
 readonly gui_packages="calibre
 firefox
+mpv
 mupdf--
 openbsd-backgrounds
 ungoogled-chromium
@@ -284,6 +285,12 @@ fi
 
 printf 'Removing unused dependencies ...\n'
 doas pkg_delete -a
+
+#
+# Syncthing
+#
+
+
 
 #
 # OCaml Source-based Packages
