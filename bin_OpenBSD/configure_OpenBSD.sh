@@ -240,6 +240,7 @@ yt-dlp"
 
 readonly gui_packages="calibre
 firefox
+mpv
 mupdf--
 openbsd-backgrounds
 ungoogled-chromium
@@ -278,6 +279,12 @@ then
 		tr '\n' ' '
 	)
 fi
+
+#
+# Syncthing
+#
+
+
 
 #
 # OCaml Source-based Packages
