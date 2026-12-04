@@ -37,6 +37,44 @@ test -d "${HOME}"/.ssh || {
 }
 
 #
+# sshd
+#
+
+if test -n "$(sudo grep -E '^#PasswordAuthentication[[:blank:]]+.*$' /etc/ssh/sshd_config)" \
+	-o -n "$(sudo grep -E '^PasswordAuthentication[[:blank:]]+yes$' /etc/ssh/sshd_config)"
+then
+	printf 'Disabling sshd PasswordAuthentication ...\n'
+
+	printf 'Writing new config to /tmp/sshd_config ...\n'
+	sudo sed -E \
+		-e 's/^#PasswordAuthentication[[:blank:]]+.*$/PasswordAuthentication no/' \
+		-e 's/^PasswordAuthentication[[:blank:]]+yes$/PasswordAuthentication no/' \
+		/etc/ssh/sshd_config |
+		sudo tee /tmp/sshd_config >/dev/null
+
+	printf 'Validating /tmp/sshd_config ...\n'
+	sudo sshd -t -f /tmp/sshd_config || {
+		printf 'Failed validation of /tmp/sshd_config'
+		exit 1
+	}
+
+	printf 'Moving /tmp/sshd_config to /etc/ssh/sshd_config ...\n'
+	sudo mv /tmp/sshd_config /etc/ssh/sshd_config
+
+	if sudo systemctl is-active sshd >/dev/null
+	then
+		printf 'Restarting sshd ...\n'
+		sudo systemctl restart sshd
+	fi
+fi
+
+sudo systemctl is-enabled sshd || {
+	printf 'Enabling sshd ... '
+	sudo systemctl enable sshd
+	printf 'done\n'
+}
+
+#
 # Packages
 #
 
@@ -63,6 +101,10 @@ sudo dnf install -yq ${packages}
 
 ### Proton Packages
 
+# Updates are made known via an in-app notification.
+# The update process consists of simply downloading the package and installing
+# "over-top" of the curent version.
+# May be able to find a way to detect otherwise...
 command -v proton-pass >/dev/null || {
 	printf 'Installing Proton Pass ...\n'
 	curl -Ls -o /tmp/ProtonPass.rpm https://proton.me/download/pass/linux/ProtonPass.rpm
@@ -91,8 +133,13 @@ sudo chown root:bin /usr/local/bin/proton-drive
 sudo chmod 755 /usr/local/bin/proton-drive
 
 proton-drive album list >/dev/null 2>/dev/null || {
-	printf 'Logging-in to Proton Drive ...\n'
-	proton-drive auth login
+	if test -z "${DISPLAY}"
+	then
+		printf 'No X11 display; Skipping Proton Drive log-in.'
+	else
+		printf 'Logging-in to Proton Drive ...\n'
+		proton-drive auth login
+	fi
 }
 
 command -v proton-mail >/dev/null || {
