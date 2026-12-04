@@ -282,6 +282,9 @@ then
 	)
 fi
 
+printf 'Removing unused dependencies ...\n'
+doas pkg_delete -a
+
 #
 # OCaml Source-based Packages
 #
