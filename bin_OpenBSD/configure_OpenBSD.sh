@@ -145,8 +145,11 @@ then
 		/etc/ssh/sshd_config |
 		tee /tmp/sshd_config >/dev/null
 
-	printf 'Testing /tmp/sshd_config ...\n'
-	doas sshd -t -f /tmp/sshd_config
+	printf 'Validating /tmp/sshd_config ...\n'
+	doas sshd -t -f /tmp/sshd_config || {
+		printf 'Failed validation of /tmp/sshd_config'
+		exit 1
+	}
 
 	printf 'Moving /tmp/sshd_config to /etc/ssh/sshd_config ...\n'
 	doas mv /tmp/sshd_config /etc/ssh/sshd_config
