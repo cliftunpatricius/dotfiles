@@ -243,6 +243,7 @@ yt-dlp"
 
 readonly gui_packages="calibre
 firefox
+mpv
 mupdf--
 openbsd-backgrounds
 ungoogled-chromium

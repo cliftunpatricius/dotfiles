@@ -3,10 +3,13 @@
 # Do _not_ exit on error
 set +e
 
-readonly categories="channels
-channels_video
+readonly categories="podcasts
+podcasts_video
 oneoffs
 oneoffs_video
+audiobooks
+audiobooks_playlists_from_various_channels
+debates
 playlists
 playlists_video
 playlists_from_various_channels
