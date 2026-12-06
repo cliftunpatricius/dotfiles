@@ -3,13 +3,13 @@
 # Do _not_ exit on error
 set +e
 
-readonly categories="audiobooks
-audiobooks_playlists_from_various_channels
-debates
-podcasts
+readonly categories="podcasts
 podcasts_video
 oneoffs
 oneoffs_video
+audiobooks
+audiobooks_playlists_from_various_channels
+debates
 playlists
 playlists_video
 playlists_from_various_channels
@@ -17,8 +17,7 @@ playlists_from_various_channels_video
 playlists_order_by_date
 playlists_order_by_date_video
 playlists_order_by_title
-playlists_order_by_title_video
-shakespeare"
+playlists_order_by_title_video"
 
 for i in ${categories}
 do
