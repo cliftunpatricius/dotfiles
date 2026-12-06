@@ -68,7 +68,7 @@ then
 	fi
 fi
 
-sudo systemctl is-enabled sshd || {
+sudo systemctl is-enabled sshd >/dev/null || {
 	printf 'Enabling sshd ... '
 	sudo systemctl enable sshd
 	printf 'done\n'
@@ -98,6 +98,7 @@ readonly packages="clamav
 printf 'Installing packages ...\n'
 # shellcheck disable=SC2086
 sudo dnf install -yq ${packages}
+sudo dnf autoremove -yq
 
 ### Proton Packages
 
