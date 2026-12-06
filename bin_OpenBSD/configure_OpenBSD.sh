@@ -287,12 +287,6 @@ printf 'Removing unused dependencies ...\n'
 doas pkg_delete -a
 
 #
-# Syncthing
-#
-
-
-
-#
 # OCaml Source-based Packages
 #
 
