@@ -197,6 +197,8 @@ readonly brew_casks
 # shellcheck disable=SC2086
 brew install -yq --cask ${brew_casks}
 
+brew autoremove
+
 if test "${ME_CONTEXT}" = "work" -a -n "${GEM_VERSION}"
 then
 	gem install --user-install \
