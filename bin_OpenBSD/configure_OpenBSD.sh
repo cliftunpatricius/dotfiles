@@ -187,6 +187,40 @@ then
 fi
 
 #
+# DHCP
+#
+
+if test "true" = "${is_router}"
+then
+	test -f "${HOME}"/.dhcpd.conf || {
+		printf 'Missing %s\n' \
+			"${HOME}"/.dhcpd.conf \
+			>&2
+		exit 1
+	}
+
+	cmp -s "${HOME}"/.dhcpd.conf /etc/dhcpd.conf || {
+		cat "${HOME}"/.dhcpd.conf | doas tee /etc/dhcpd.conf
+	}
+
+	if doas rcctl ls off | grep -q '^dhcpd$'
+	then
+		printf 'Enabling dhcpd ... '
+		doas rcctl enable dhcpd
+		printf 'done\n'
+	fi
+
+	test "${lan_intf}" = "$(doas rcctl get dhcpd |
+		grep '^dhcpd_flags=.*' |
+		awk -F '=' '{print $2;}'
+	)" || {
+		printf 'Setting dhcpd flags ... '
+		doas rcctl set dhcpd flags "${lan_intf}"
+		printf 'done\n'
+	}
+fi
+
+#
 # Network Interfaces
 #
 
@@ -197,9 +231,9 @@ then
 		-a -f "${HOME}"/.lan_intf_inet || {
 		printf 'Missing at least one of in %s: %s, %s, %s\n' \
 			"${HOME}" \
-			"${HOME}"/.wan_intf \
-			"${HOME}"/.lan_intf \
-			"${HOME}"/.lan_intf_inet \
+			.wan_intf \
+			.lan_intf \
+			.lan_intf_inet \
 			>&2
 		exit 1
 	}
