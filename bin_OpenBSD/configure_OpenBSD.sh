@@ -9,6 +9,17 @@ set -e
 test "${ME_OPERATING_SYSTEM}" = "OpenBSD" || exit 1
 
 #
+# Determine Functionalities
+#
+
+is_router="false"
+if test -f "${HOME}"/.is_router
+then
+	is_router="true"
+fi
+readonly is_router
+
+#
 # Configure doas(1) via doas.conf(5)
 #
 
@@ -121,9 +132,16 @@ cmp -s /etc/wsconsctl.conf "${HOME}/dotfiles/config_OpenBSD/wsconsctl.conf" || {
 # sysctl
 #
 
-cmp -s /etc/sysctl.conf "${HOME}/dotfiles/config_OpenBSD/sysctl.conf" || {
+cat "${HOME}/dotfiles/config_OpenBSD/sysctl_common.conf" > /tmp/sysctl
+
+if test "true" = "${is_router}"
+then
+	cat "${HOME}/dotfiles/config_OpenBSD/sysctl_router.conf" >> /tmp/sysctl
+fi
+
+cmp -s /etc/sysctl.conf "/tmp/sysctl.conf" || {
 	printf 'Updating /etc/sysctl.conf ... '
-	doas cp -a "${HOME}/dotfiles/config_OpenBSD/sysctl.conf" /etc/sysctl.conf
+	doas cp -a "/tmp/sysctl.conf" /etc/sysctl.conf
 	doas chown root:wheel /etc/sysctl.conf
 	doas chmod 644 /etc/sysctl.conf
 	printf 'done\n'
@@ -169,6 +187,49 @@ then
 fi
 
 #
+# Network Interfaces
+#
+
+if test "true" = "${is_router}"
+then
+	test -f "${HOME}"/.wan_intf \
+		-a -f "${HOME}"/.lan_intf \
+		-a -f "${HOME}"/.lan_intf_inet || {
+		printf 'Missing at least one of in %s: %s, %s, %s\n' \
+			"${HOME}" \
+			"${HOME}"/.wan_intf \
+			"${HOME}"/.lan_intf \
+			"${HOME}"/.lan_intf_inet \
+			>&2
+		exit 1
+	}
+
+	## WAN
+
+	wan_intf="$(cat "${HOME}"/.wan_intf)"
+	readonly wan_intf
+
+	test "inet autoconf" = "$(cat /etc/hostname."${wan_intf}" 2>/dev/null)" || {
+		echo "inet autoconf" | doas tee /etc/hostname."${wan_intf}"
+	}
+
+	doas chown root:wheel /etc/hostname."${wan_intf}"
+	doas chmod 640 /etc/hostname."${wan_intf}"
+
+	## LAN
+
+	lan_intf="$(cat "${HOME}"/.lan_intf)"
+	readonly lan_intf
+
+	cmp -s "${HOME}"/.lan_intf_inet /etc/hostname."${lan_intf}" || {
+		cat "${HOME}"/.lan_intf_inet | doas tee /etc/hostname."${lan_intf}"
+	}
+
+	doas chown root:wheel /etc/hostname."${lan_intf}"
+	doas chmod 640 /etc/hostname."${lan_intf}"
+fi
+
+#
 # Printing (WIP)
 #
 # Inspiration:
@@ -187,7 +248,6 @@ cmp -s /etc/printcap "${HOME}/dotfiles/config_OpenBSD/printcap" || {
 	doas chmod 644 /etc/printcap
 	printf 'done\n'
 }
-
 if test ! -d /var/spool/output/brother
 then
 	doas mkdir -p /var/spool/output/brother
@@ -200,6 +260,55 @@ then
 	printf 'Enabling lpd ... '
 	doas rcctl enable lpd
 	printf 'done\n'
+fi
+
+if test "true" = "${is_router}"
+then
+	test -f "${HOME}"/.sshd_port || {
+		printf 'Missing a %s file.\n' \
+			"${HOME}"/.sshd_port \
+			>&2
+		exit 1
+	}
+
+	sshd_port="$(cat "${HOME}"/.sshd_port)"
+	readonly sshd_port
+
+	if test -n "$(grep -E '^#Port[[:blank:]]+.*$' /etc/ssh/sshd_config)" \
+		-o -n "$(grep -E '^Port[[:blank:]]+22$' /etc/ssh/sshd_config)"
+	then
+		printf 'Changing sshd Port to %s ...\n' \
+			"${sshd_port}"
+
+		printf 'Writing new config to /tmp/sshd_config ...\n'
+		sed -E \
+			-e 's/^#Port[[:blank:]]+.*$/Port '"${sshd_port}"'/' \
+			-e 's/^Port[[:blank:]]+22$/Port '"${sshd_port}"'/' \
+			/etc/ssh/sshd_config |
+			tee /tmp/sshd_config >/dev/null
+
+		printf 'Validating /tmp/sshd_config ...\n'
+		doas sshd -t -f /tmp/sshd_config || {
+			printf 'Failed validation of /tmp/sshd_config'
+			exit 1
+		}
+
+		printf 'Moving /tmp/sshd_config to /etc/ssh/sshd_config ...\n'
+		doas mv /tmp/sshd_config /etc/ssh/sshd_config
+
+		if doas rcctl ls on | grep -q '^sshd$'
+		then
+			printf 'Restarting sshd ...\n'
+			doas rcctl restart sshd
+		fi
+	fi
+
+	readonly router_pkgs="ddclient iperf3 speedtest-cli"
+
+
+
+	printf 'This is a router.\n'
+	exit
 fi
 
 #
