@@ -187,40 +187,6 @@ then
 fi
 
 #
-# DHCP
-#
-
-if test "true" = "${is_router}"
-then
-	test -f "${HOME}"/.dhcpd.conf || {
-		printf 'Missing %s\n' \
-			"${HOME}"/.dhcpd.conf \
-			>&2
-		exit 1
-	}
-
-	cmp -s "${HOME}"/.dhcpd.conf /etc/dhcpd.conf || {
-		cat "${HOME}"/.dhcpd.conf | doas tee /etc/dhcpd.conf
-	}
-
-	if doas rcctl ls off | grep -q '^dhcpd$'
-	then
-		printf 'Enabling dhcpd ... '
-		doas rcctl enable dhcpd
-		printf 'done\n'
-	fi
-
-	test "${lan_intf}" = "$(doas rcctl get dhcpd |
-		grep '^dhcpd_flags=.*' |
-		awk -F '=' '{print $2;}'
-	)" || {
-		printf 'Setting dhcpd flags ... '
-		doas rcctl set dhcpd flags "${lan_intf}"
-		printf 'done\n'
-	}
-fi
-
-#
 # Network Interfaces
 #
 
@@ -245,6 +211,7 @@ then
 
 	test "inet autoconf" = "$(cat /etc/hostname."${wan_intf}" 2>/dev/null)" || {
 		echo "inet autoconf" | doas tee /etc/hostname."${wan_intf}"
+		doas sh /etc/netstart
 	}
 
 	doas chown root:wheel /etc/hostname."${wan_intf}"
@@ -257,11 +224,116 @@ then
 
 	cmp -s "${HOME}"/.lan_intf_inet /etc/hostname."${lan_intf}" || {
 		cat "${HOME}"/.lan_intf_inet | doas tee /etc/hostname."${lan_intf}"
+		doas sh /etc/netstart
 	}
 
 	doas chown root:wheel /etc/hostname."${lan_intf}"
 	doas chmod 640 /etc/hostname."${lan_intf}"
 fi
+
+#
+# DHCP
+#
+
+if test "true" = "${is_router}"
+then
+	test -f "${HOME}"/.dhcpd.conf || {
+		printf 'Missing %s\n' \
+			"${HOME}"/.dhcpd.conf \
+			>&2
+		exit 1
+	}
+
+	dhcpd -nc "${HOME}"/.dhcpd.conf || {
+		printf 'dhcpd validation failed on %s\n' \
+			"${HOME}"/.dhcpd.conf \
+			>&2
+	}
+
+	cmp -s "${HOME}"/.dhcpd.conf /etc/dhcpd.conf || {
+		cat "${HOME}"/.dhcpd.conf | doas tee /etc/dhcpd.conf
+		doas rcctl restart dhcpd
+	}
+
+	if doas rcctl ls off | grep -q '^dhcpd$'
+	then
+		printf 'Enabling dhcpd ... '
+		doas rcctl enable dhcpd
+		printf 'done\n'
+	fi
+
+	test "${lan_intf}" = "$(doas rcctl get dhcpd |
+		grep '^dhcpd_flags=.*' |
+		awk -F '=' '{print $2;}'
+	)" || {
+		printf 'Setting dhcpd flags ... '
+		doas rcctl set dhcpd flags "${lan_intf}"
+		printf 'done\n'
+	}
+fi
+
+#
+# PF
+#
+
+if test "true" = "${is_router}"
+then
+	test -f "${HOME}"/.pf.conf || {
+		printf 'Missing %s\n' \
+			"${HOME}"/.pf.conf \
+			>&2
+		exit 1
+	}
+
+	pfctl -nf "${HOME}"/.pf.conf || {
+		printf 'pf validation failed on %s\n' \
+			"${HOME}"/.pf.conf \
+			>&2
+		exit 1
+	}
+
+	cmp -s "${HOME}"/.pf.conf /etc/pf.conf || {
+		cat "${HOME}"/.pf.conf | doas tee /etc/pf.conf
+		pfctl -f "${HOME}"/.pf.conf
+	}
+fi
+
+#
+# unbound
+#
+
+if test "true" = "${is_router}"
+then
+	test -f "${HOME}"/.unbound.conf || {
+		printf 'Missing %s\n' \
+			"${HOME}"/.unbound.conf \
+			>&2
+		exit 1
+	}
+
+	unbound-checkconf -q "${HOME}"/.unbound.conf || {
+		printf 'unbound validation failed on %s\n' \
+			"${HOME}"/.unbound.conf \
+			>&2
+		exit 1
+	}
+
+	cmp -s "${HOME}"/.unbound.conf /var/unbound/etc/unbound.conf || {
+		cat "${HOME}"/.unbound.conf | doas tee /var/unbound/etc/unbound.conf
+		doas rcctl restart unbound
+	}
+fi
+
+#
+# unwind (??)
+#
+
+
+#
+# ddclient
+#
+
+
 
 #
 # Printing (WIP)
